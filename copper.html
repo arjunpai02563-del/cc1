@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VAYRON Copper Calculator</title>
+
+<style>
+* {
+box-sizing: border-box;
+}
+
+body {
+margin: 0;
+padding: 20px;
+background: #020b1d;
+color: white;
+font-family: Arial, sans-serif;
+}
+
+.container {
+max-width: 650px;
+margin: auto;
+background: #071f46;
+padding: 25px;
+border-radius: 15px;
+border: 1px solid #24436c;
+}
+
+header {
+text-align: center;
+margin-bottom: 25px;
+}
+
+.logo {
+font-size: 38px;
+font-weight: bold;
+color: #68b7ff;
+letter-spacing: 3px;
+}
+
+.tagline {
+color: #9db8dc;
+font-size: 11px;
+letter-spacing: 3px;
+}
+
+h2 {
+color: #68b7ff;
+font-size: 20px;
+}
+
+label {
+display: block;
+margin: 15px 0 7px;
+font-size: 14px;
+font-weight: bold;
+}
+
+input {
+width: 100%;
+padding: 12px;
+border: 1px solid #31527c;
+border-radius: 8px;
+background: #03142f;
+color: white;
+font-size: 16px;
+}
+
+button {
+width: 100%;
+padding: 14px;
+margin-top: 18px;
+border: none;
+border-radius: 8px;
+background: #1766bd;
+color: white;
+font-size: 16px;
+font-weight: bold;
+cursor: pointer;
+}
+
+.reset {
+background: #24436c;
+margin-top: 10px;
+}
+
+.results {
+margin-top: 25px;
+padding-top: 15px;
+border-top: 1px solid #31527c;
+}
+
+.result-row {
+display: flex;
+justify-content: space-between;
+gap: 10px;
+padding: 12px 0;
+border-bottom: 1px solid #24436c;
+}
+
+.result-row span {
+color: #b5c9e5;
+}
+
+.result-row strong {
+text-align: right;
+}
+
+.profit-box {
+margin-top: 20px;
+padding: 20px;
+background: #07513f;
+border-radius: 10px;
+text-align: center;
+}
+
+.profit-box.loss {
+background: #702b36;
+}
+
+.profit-box h3 {
+margin: 0 0 10px;
+}
+
+.profit-box strong {
+font-size: 30px;
+}
+
+.note {
+color: #9db8dc;
+font-size: 12px;
+line-height: 1.5;
+margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+<div class="logo">VAYRON</div>
+<div class="tagline">BUILDING CONNECTION</div>
+</header>
+
+<h2>Copper Wire Profit Calculator</h2>
+
+<label>Wire Quantity (KG)</label>
+<input type="number" id="quantity" value="25" min="0">
+
+<label>Wire Buying Price (₹/KG)</label>
+<input type="number" id="buy" value="350" min="0">
+
+<label>Copper Recovery (%)</label>
+<input type="number" id="recovery" value="60" min="0" max="100">
+
+<label>Copper Selling Price (₹/KG)</label>
+<input type="number" id="sell" value="830" min="0">
+
+<label>Machine Capacity (KG/Hour)</label>
+<input type="number" id="capacity" value="30" min="0">
+
+<label>Other Expenses (₹)</label>
+<input type="number" id="extra" value="0" min="0">
+
+<button onclick="calculate()">CALCULATE PROFIT</button>
+<button class="reset" onclick="resetValues()">RESET</button>
+
+<div class="results">
+
+<h2>Calculation Results</h2>
+
+<div class="result-row">
+<span>Total Investment</span>
+<strong id="investment">—</strong>
+</div>
+
+<div class="result-row">
+<span>Copper Recovered</span>
+<strong id="copper">—</strong>
+</div>
+
+<div class="result-row">
+<span>Total Sales Revenue</span>
+<strong id="revenue">—</strong>
+</div>
+
+<div class="result-row">
+<span>Other Expenses</span>
+<strong id="expenses">—</strong>
+</div>
+
+<div class="result-row">
+<span>Profit on Cost (%)</span>
+<strong id="costPct">—</strong>
+</div>
+
+<div class="result-row">
+<span>Profit Margin (%)</span>
+<strong id="salesPct">—</strong>
+</div>
+
+<div class="result-row">
+<span>Estimated Peeling Time</span>
+<strong id="time">—</strong>
+</div>
+
+<div class="profit-box" id="profitBox">
+<h3 id="profitLabel">YOUR PROFIT</h3>
+<strong id="profit">—</strong>
+</div>
+
+</div>
+
+<p class="note">
+VAYRON Copper Calculator.
+Actual copper recovery depends on wire quality.
+Machine time is an estimate based on the entered
+machine capacity. Include labour, transport and
+electricity under other expenses.
+</p>
+
+</div>
+
+<script>
+
+function calculate() {
+
+let q = Number(document.getElementById("quantity").value);
+let buy = Number(document.getElementById("buy").value);
+let recovery = Number(document.getElementById("recovery").value);
+let sell = Number(document.getElementById("sell").value);
+let capacity = Number(document.getElementById("capacity").value);
+let extra = Number(document.getElementById("extra").value);
+
+if (
+[q, buy, recovery, sell, capacity, extra].some(
+x => !Number.isFinite(x) || x < 0
+) || recovery > 100
+) {
+alert("Enter valid values. Recovery must be 0–100%.");
+return;
+}
+
+let investment = q * buy;
+let copper = q * recovery / 100;
+let revenue = copper * sell;
+
+let profit = revenue - investment - extra;
+let totalCost = investment + extra;
+
+let costPct = totalCost > 0
+? (profit / totalCost) * 100 : 0;
+
+let salesPct = revenue > 0
+? (profit / revenue) * 100 : 0;
+
+let peelingTime = capacity > 0
+? q / capacity : null;
+
+function money(value) {
+return "₹" + value.toLocaleString("en-IN", {
+minimumFractionDigits: 2,
+maximumFractionDigits: 2
+});
+}
+
+document.getElementById("investment").innerText =
+money(investment);
+
+document.getElementById("copper").innerText =
+copper.toFixed(3) + " KG";
+
+document.getElementById("revenue").innerText =
+money(revenue);
+
+document.getElementById("expenses").innerText =
+money(extra);
+
+document.getElementById("costPct").innerText =
+totalCost > 0 ? costPct.toFixed(2) + "%" : "—";
+
+document.getElementById("salesPct").innerText =
+revenue > 0 ? salesPct.toFixed(2) + "%" : "—";
+
+if (peelingTime !== null) {
+let minutes = Math.round(peelingTime * 60);
+let hours = Math.floor(minutes / 60);
+let remaining = minutes % 60;
+
+document.getElementById("time").innerText =
+hours + " hr " + remaining + " min";
+} else {
+document.getElementById("time").innerText =
+"Enter machine capacity";
+}
+
+document.getElementById("profit").innerText =
+money(Math.abs(profit));
+
+document.getElementById("profitLabel").innerText =
+profit >= 0 ? "ESTIMATED PROFIT" : "ESTIMATED LOSS";
+
+document.getElementById("profitBox")
+.classList.toggle("loss", profit < 0);
+}
+
+function resetValues() {
+
+document.getElementById("quantity").value = 25;
+document.getElementById("buy").value = 350;
+document.getElementById("recovery").value = 60;
+document.getElementById("sell").value = 830;
+document.getElementById("capacity").value = 30;
+document.getElementById("extra").value = 0;
+
+["investment", "copper", "revenue", "expenses",
+"costPct", "salesPct", "time", "profit"]
+.forEach(id => {
+document.getElementById(id).innerText = "—";
+});
+
+document.getElementById("profitLabel").innerText =
+"YOUR PROFIT";
+
+document.getElementById("profitBox")
+.classList.remove("loss");
+}
+
+</script>
+
+</body>
+</html>
+
